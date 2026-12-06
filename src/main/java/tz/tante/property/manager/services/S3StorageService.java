@@ -20,14 +20,11 @@ public class S3StorageService
 
   private final S3Client s3Client;
 
-  @Value("${app.storage.s3.bucket:property-manager-images}")
+  @Value("${app.storage.s3.bucket}")
   private String bucketName;
 
-  @Value("${app.storage.s3.folder:properties}")
+  @Value("${app.storage.s3.folder}")
   private String folder;
-
-  @Value("${app.storage.s3.public-url-base:}")
-  private String publicUrlBase;
 
   public S3StorageService(S3Client s3Client)
   {
@@ -55,13 +52,16 @@ public class S3StorageService
     String originalFilename = StringUtils
       .cleanPath(file.getOriginalFilename() == null ? "property-image" : file.getOriginalFilename());
     String extension = getFileExtension(originalFilename);
-    String objectKey = String.format("%s/%s/%s-%d%s",
-      folder,
-      propertyCode,
+    String normalizedFolder = normalizePathSegment(folder);
+    String normalizedPropertyCode = normalizePathSegment(propertyCode);
+    String objectName = String.format("%s-%d%s",
       UUID.randomUUID(),
       System.currentTimeMillis(),
       extension.isBlank() ? "" : "." + extension
     );
+    String objectKey = normalizedFolder.isBlank()
+      ? String.format("%s/%s", normalizedPropertyCode, objectName)
+      : String.format("%s/%s/%s", normalizedFolder, normalizedPropertyCode, objectName);
 
     try
     {
@@ -102,14 +102,17 @@ public class S3StorageService
 
   private String resolveObjectUrl(String objectKey)
   {
-    if (publicUrlBase != null && !publicUrlBase.isBlank())
-    {
-      return publicUrlBase.endsWith("/")
-        ? publicUrlBase + objectKey
-        : publicUrlBase + "/" + objectKey;
-    }
-
     return s3Client.utilities().getUrl(builder -> builder.bucket(bucketName).key(objectKey)).toString();
+  }
+
+  private String normalizePathSegment(String value)
+  {
+    String normalizedPath = "";
+    if (value != null)
+    {
+      normalizedPath = value.trim().replaceAll("^/+|/+$", "");
+    }
+    return normalizedPath;
   }
 
   private String getFileExtension(String fileName)
