@@ -16,6 +16,12 @@ jobs:
       DB_PASSWORD: ${{ secrets.PROPERTY_MANAGER_DB_PASSWORD }}
       SERVER_PORT: 8082
       AUTH_ISSUER_URI: ${{ secrets.AUTH_ISSUER_URI }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+      AWS_S3_FOLDER: ${{ secrets.AWS_S3_FOLDER }}
 
     steps:
       - name: Checkout code
@@ -50,6 +56,12 @@ jobs:
            DB_USERNAME='${{ secrets.PROPERTY_MANAGER_DB_USERNAME }}' \
            DB_PASSWORD='${{ secrets.PROPERTY_MANAGER_DB_PASSWORD }}' \
            AUTH_ISSUER_URI='${{ secrets.AUTH_ISSUER_URI }}' \
+           AWS_ACCESS_KEY_ID='${{ secrets.AWS_ACCESS_KEY_ID }}' \
+           AWS_SECRET_ACCESS_KEY='${{ secrets.AWS_SECRET_ACCESS_KEY }}' \
+           AWS_SESSION_TOKEN='${{ secrets.AWS_SESSION_TOKEN }}' \
+           AWS_REGION='${{ secrets.AWS_REGION }}' \
+           AWS_S3_BUCKET='${{ secrets.AWS_S3_BUCKET }}' \
+           AWS_S3_FOLDER='${{ secrets.AWS_S3_FOLDER }}' \
            bash -s" << 'EOF'
 
           set -e
@@ -72,6 +84,12 @@ jobs:
             -e DB_USERNAME="$DB_USERNAME" \
             -e DB_PASSWORD="$DB_PASSWORD" \
             -e AUTH_ISSUER_URI="$AUTH_ISSUER_URI" \
+            -e AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" \
+            -e AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY" \
+            -e AWS_SESSION_TOKEN="$AWS_SESSION_TOKEN" \
+            -e AWS_REGION="$AWS_REGION" \
+            -e AWS_S3_BUCKET="$AWS_S3_BUCKET" \
+            -e AWS_S3_FOLDER="$AWS_S3_FOLDER" \
             property-manager:prod
 
           EOF
