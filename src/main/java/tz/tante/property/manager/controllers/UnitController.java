@@ -27,6 +27,15 @@ public class UnitController
 {
   private final UnitService unitService;
 
+  @GetMapping("/rental-profile/{rentalProfileId}")
+  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByRentalProfileId(
+    @PathVariable Long rentalProfileId
+  )
+  {
+    List<UnitSummaryDTO> response = unitService.getUnitsByRentalProfileId(rentalProfileId);
+    return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
   @GetMapping
   public ResponseEntity<ApiResponse<PageDTO<UnitSummaryDTO>>> getFilteredUnits(
     @RequestParam(required = false, defaultValue = "0") Integer page,
@@ -106,6 +115,16 @@ public class UnitController
     UnitSummaryDTO response = unitService.createUnit(buildingId, request);
     return ResponseEntity.status(HttpStatus.CREATED)
       .body(ApiResponse.success(response, HttpStatus.CREATED.value()));
+  }
+
+  @PostMapping("/{unitId}/agents/{rentalProfileId}")
+  public ResponseEntity<ApiResponse<UnitSummaryDTO>> addAgentToUnit(
+    @PathVariable Long unitId,
+    @PathVariable Long rentalProfileId
+  )
+  {
+    UnitSummaryDTO response = unitService.addAgentToUnit(unitId, rentalProfileId);
+    return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
   }
 
   @GetMapping("/{unitId}/status")

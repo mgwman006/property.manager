@@ -25,6 +25,7 @@ public record UnitSummaryDTO(
   Long buildingId,
   String propertyName,
   LocationDetailsDTO location,
-  List<UnitImageDTO> images)
+  List<UnitImageDTO> images,
+  List<Long> agents)
 {
 }
