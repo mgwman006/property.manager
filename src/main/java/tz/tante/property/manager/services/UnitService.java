@@ -53,6 +53,19 @@ public class UnitService
   private final S3StorageService s3StorageService;
 
   @Transactional(readOnly = true)
+  public List<UnitSummaryDTO> getUnitsByRentalProfileId(Long rentalProfileId)
+  {
+    if (rentalProfileId == null || rentalProfileId <= 0)
+    {
+      throw new TanteException("Rental profile ID is required and must be greater than 0");
+    }
+
+    return unitRepository.findAllByAgentRentalProfileId(rentalProfileId).stream()
+      .map(Utility::unitToUnitSummaryDTO)
+      .toList();
+  }
+
+  @Transactional(readOnly = true)
   public PageDTO<UnitSummaryDTO> getFilteredUnits(
     Integer page,
     Integer size,
@@ -298,6 +311,21 @@ public class UnitService
 
     building.addUnit(unit);
     unit = unitRepository.save(unit);
+
+    return Utility.unitToUnitSummaryDTO(unit);
+  }
+
+  @Transactional
+  public UnitSummaryDTO addAgentToUnit(Long unitId, Long rentalProfileId)
+  {
+    if (rentalProfileId == null || rentalProfileId <= 0)
+    {
+      throw new TanteException("Rental profile ID is required and must be greater than 0");
+    }
+
+    Unit unit = unitRepository.findById(unitId)
+      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+    unit.getAgents().add(rentalProfileId);
 
     return Utility.unitToUnitSummaryDTO(unit);
   }

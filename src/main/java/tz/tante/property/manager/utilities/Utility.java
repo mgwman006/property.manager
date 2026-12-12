@@ -35,7 +35,8 @@ public class Utility
       unit.getBuilding() == null ? null : unit.getBuilding().getId(),
       unit.getBuilding().getProperty().getName(),
       locationToLocationDetailsDTO(unit.getBuilding().getProperty().getLocation()),
-      coverImage
+      coverImage,
+      unit.getAgents().stream().toList()
     );
   }
 
