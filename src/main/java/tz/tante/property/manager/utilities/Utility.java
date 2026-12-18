@@ -98,6 +98,7 @@ public class Utility
         address.getHouseNumber(),
         address.getStreetName(),
         address.getWard(),
+        address.getDistrict(),
         address.getCity(),
         address.getRegion(),
         address.getCountry()

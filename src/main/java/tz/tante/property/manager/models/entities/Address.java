@@ -22,6 +22,8 @@ public class Address
 
   private String ward;
 
+  private String district;
+
   private String city;
 
   private String region;

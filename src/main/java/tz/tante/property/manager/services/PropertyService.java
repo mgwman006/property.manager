@@ -201,6 +201,7 @@ public class PropertyService
       address.houseNumber(),
       address.streetName(),
       address.ward(),
+      address.district(),
       address.city(),
       address.region(),
       address.country());
