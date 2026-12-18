@@ -28,7 +28,7 @@ public class SummaryController
         propertyRepository.count(),
         buildingRepository.count(),
         unitRepository.count(),
-        unitRepository.countByListedTrue()
+        unitRepository.countByIsListedTrue()
       ),
       200
     ));
