@@ -3,10 +3,13 @@ package tz.tante.property.manager.services;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tz.tante.property.manager.exceptions.ResourceNotFoundException;
+import tz.tante.property.manager.models.dtos.requests.BuildingCreateDTO;
 import tz.tante.property.manager.models.dtos.requests.BuildingDetailsUpdateDTO;
 import tz.tante.property.manager.models.dtos.responses.BuildingDetailsDTO;
 import tz.tante.property.manager.models.entities.Building;
 import tz.tante.property.manager.repositories.BuildingRepository;
+import tz.tante.property.manager.repositories.PropertyRepository;
+import tz.tante.property.manager.exceptions.TanteException;
 import tz.tante.property.manager.utilities.Utility;
 
 
@@ -15,6 +18,30 @@ import tz.tante.property.manager.utilities.Utility;
 public class BuildingService
 {
   private final BuildingRepository buildingRepository;
+  private final PropertyRepository propertyRepository;
+
+  public BuildingDetailsDTO createBuilding(Long propertyId, BuildingCreateDTO request)
+  {
+    if (propertyId == null || propertyId <= 0)
+    {
+      throw new TanteException("Property ID is required");
+    }
+
+    var property = propertyRepository.findById(propertyId)
+      .orElseThrow(() -> new ResourceNotFoundException("Property with ID " + propertyId + " not found"));
+
+    Building building = new Building();
+    building.setName(request.name().trim());
+    building.setNumber(request.number());
+    building.setCode(property.getCode() + "-B" + request.number());
+    building.setDescription(request.description());
+    building.setNumberOfFloors(request.numberOfFloors());
+    building.setCreatedByUserId(request.createdByUserId());
+    property.addBuilding(building);
+
+    building = buildingRepository.save(building);
+    return mapToBuildingDetailsDTO(building);
+  }
 
   public BuildingDetailsDTO updateBuildingDetails(Long buildingId, BuildingDetailsUpdateDTO request)
   {
