@@ -45,6 +45,11 @@ public class BuildingService
 
   public BuildingDetailsDTO updateBuildingDetails(Long buildingId, BuildingDetailsUpdateDTO request)
   {
+    if (request.numberOfFloors() < 0)
+    {
+      throw new TanteException("Number of floors above ground cannot be negative");
+    }
+
     Building building = buildingRepository.findById(buildingId)
       .orElseThrow(() -> new ResourceNotFoundException("Building with ID " + buildingId + " not found"));
 

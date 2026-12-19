@@ -304,6 +304,12 @@ public class UnitService
     Building building = buildingRepository.findById(buildingId)
       .orElseThrow(() -> new ResourceNotFoundException("Building with ID " + buildingId + NOT_FOUND));
 
+    if (request.floorNumber() < 0 || request.floorNumber() > building.getNumberOfFloors())
+    {
+      throw new TanteException(
+        "Floor number must be between 0 (ground floor) and " + building.getNumberOfFloors());
+    }
+
     Unit unit = getUnit(request, UnitStatus.AVAILABLE);
 
     if (request.rentalProfileId() != null) 
