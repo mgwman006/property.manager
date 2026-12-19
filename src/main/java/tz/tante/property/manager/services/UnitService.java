@@ -345,6 +345,7 @@ public class UnitService
     unit.setStatus(status);
     unit.setRoomSize(request.roomSize());
     unit.setListed(request.isListed());
+    unit.setFloorNumber(request.floorNumber());
     return unit;
   }
 

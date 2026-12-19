@@ -21,7 +21,8 @@ public record UnitCreateDTO(
   UnitStatus status,
   Long roomSize,
   String sizeUnit,
-  Boolean isListed )
+  Boolean isListed,
+  int floorNumber)
 {
   public UnitCreateDTO
   {
