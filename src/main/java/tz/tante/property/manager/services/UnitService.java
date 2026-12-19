@@ -122,6 +122,7 @@ public class UnitService
         return criteriaBuilder.or(
           criteriaBuilder.like(criteriaBuilder.lower(address.get("streetName")), "%" + locationFilter + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(address.get("ward")), "%" + locationFilter + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(address.get("district")), "%" + locationFilter + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(address.get("city")), "%" + locationFilter + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(address.get("region")), "%" + locationFilter + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(address.get("country")), "%" + locationFilter + "%")
@@ -187,6 +188,7 @@ public class UnitService
           criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("city")), "%" + lowerQuery + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("region")), "%" + lowerQuery + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("ward")), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("district")), "%" + lowerQuery + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("streetName")), "%" + lowerQuery + "%"),
           criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("country")), "%" + lowerQuery + "%")
         );
@@ -302,6 +304,12 @@ public class UnitService
     Building building = buildingRepository.findById(buildingId)
       .orElseThrow(() -> new ResourceNotFoundException("Building with ID " + buildingId + NOT_FOUND));
 
+    if (request.floorNumber() < 0 || request.floorNumber() > building.getNumberOfFloors())
+    {
+      throw new TanteException(
+        "Floor number must be between 0 (ground floor) and " + building.getNumberOfFloors());
+    }
+
     Unit unit = getUnit(request, UnitStatus.AVAILABLE);
 
     if (request.rentalProfileId() != null) 
@@ -342,8 +350,8 @@ public class UnitService
     unit.setType(request.type());
     unit.setStatus(status);
     unit.setRoomSize(request.roomSize());
-    unit.setSizeUnit(request.sizeUnit());
     unit.setListed(request.isListed());
+    unit.setFloorNumber(request.floorNumber());
     return unit;
   }
 

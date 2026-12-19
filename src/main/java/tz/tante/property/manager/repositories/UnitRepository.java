@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface UnitRepository extends JpaRepository<Unit, Long>, JpaSpecificationExecutor<Unit>
 {
+  long countByIsListedTrue();
+
   @Query("select distinct unit from Unit unit join unit.agents agent where agent = :rentalProfileId")
   List<Unit> findAllByAgentRentalProfileId(@Param("rentalProfileId") Long rentalProfileId);
 }

@@ -5,6 +5,7 @@ public record AddressDTO(
   Long houseNumber,
   String streetName,
   String ward,
+  String district,
   String city,
   String region,
   String country)
