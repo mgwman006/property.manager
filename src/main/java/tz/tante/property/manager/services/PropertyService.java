@@ -4,12 +4,16 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import jakarta.persistence.criteria.JoinType;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -159,6 +163,45 @@ public class PropertyService
   {
     return propertyRepository.findAll()
       .stream()
+      .map(Utility::propertyToPropertyDetailsDTO)
+      .toList();
+  }
+
+  @Transactional
+  public List<PropertyDetailsDTO> searchProperties(String queryKeyword)
+  {
+    if (StringUtils.isBlank(queryKeyword))
+    {
+      throw new TanteException("Query keyword is required");
+    }
+
+    String keyword = queryKeyword.trim().toLowerCase(Locale.ROOT)
+      .replace("!", "!!")
+      .replace("%", "!%")
+      .replace("_", "!_");
+
+    String pattern = "%" + keyword + "%";
+
+    Specification<Property> specification = (root, query, builder) ->
+    {
+      var location = root.join("location", JoinType.LEFT);
+      var address = location.get("address");
+
+      return builder.or(
+        builder.like(builder.lower(root.get("name")), pattern, '!'),
+        builder.like(builder.lower(root.get("code")), pattern, '!'),
+        builder.like(builder.lower(root.get("description")), pattern, '!'),
+        builder.like(builder.lower(address.get("streetName")), pattern, '!'),
+        builder.like(builder.lower(address.get("ward")), pattern, '!'),
+        builder.like(builder.lower(address.get("district")), pattern, '!'),
+        builder.like(builder.lower(address.get("city")), pattern, '!'),
+        builder.like(builder.lower(address.get("region")), pattern, '!'),
+        builder.like(builder.lower(address.get("country")), pattern, '!'),
+        builder.like(builder.function("str", String.class, address.get("postalCode")), pattern, '!'),
+        builder.like(builder.function("str", String.class, address.get("houseNumber")), pattern, '!')
+      );
+    };
+    return propertyRepository.findAll(specification).stream()
       .map(Utility::propertyToPropertyDetailsDTO)
       .toList();
   }

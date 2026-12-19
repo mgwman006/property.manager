@@ -12,7 +12,6 @@ import tz.tante.property.manager.models.dtos.ApiResponse;
 import tz.tante.property.manager.models.dtos.requests.PropertyCreateDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyDetailsDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyImageDTO;
-import tz.tante.property.manager.models.dtos.responses.PropertySummaryDTO;
 import tz.tante.property.manager.services.PropertyService;
 
 import java.util.List;
@@ -37,6 +36,16 @@ public class PropertyController
   public ResponseEntity<ApiResponse<List<PropertyDetailsDTO>>> getAllProperties()
   {
     List<PropertyDetailsDTO> response = propertyService.getAllProperties();
+    return ResponseEntity.status(HttpStatus.OK)
+      .body(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/search")
+  public ResponseEntity<ApiResponse<List<PropertyDetailsDTO>>> searchProperties(
+    @RequestParam(required = false) String query
+  )
+  {
+    List<PropertyDetailsDTO> response = propertyService.searchProperties(query);
     return ResponseEntity.status(HttpStatus.OK)
       .body(ApiResponse.success(response, HttpStatus.OK.value()));
   }
