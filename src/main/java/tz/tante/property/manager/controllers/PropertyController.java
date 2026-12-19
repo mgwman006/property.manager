@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import tz.tante.property.manager.models.dtos.ApiResponse;
 import tz.tante.property.manager.models.dtos.requests.PropertyCreateDTO;
+import tz.tante.property.manager.models.dtos.responses.PageDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyDetailsDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyImageDTO;
 import tz.tante.property.manager.services.PropertyService;
@@ -41,11 +42,15 @@ public class PropertyController
   }
 
   @GetMapping("/search")
-  public ResponseEntity<ApiResponse<List<PropertyDetailsDTO>>> searchProperties(
-    @RequestParam(required = false) String query
+  public ResponseEntity<ApiResponse<PageDTO<PropertyDetailsDTO>>> searchProperties(
+    @RequestParam(required = false) String query,
+    @RequestParam(required = false, defaultValue = "0") Integer page,
+    @RequestParam(required = false, defaultValue = "20") Integer size,
+    @RequestParam(required = false, defaultValue = "createdAt") String sortBy,
+    @RequestParam(required = false, defaultValue = "desc") String direction
   )
   {
-    List<PropertyDetailsDTO> response = propertyService.searchProperties(query);
+    PageDTO<PropertyDetailsDTO> response = propertyService.searchProperties(query, page, size, sortBy, direction);
     return ResponseEntity.status(HttpStatus.OK)
       .body(ApiResponse.success(response, HttpStatus.OK.value()));
   }

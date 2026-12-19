@@ -13,6 +13,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,6 +46,8 @@ public class PropertyService
   private static final ZoneId UTC = ZoneId.of("UTC");
   private static final String PROPERTY_WITH_ID = "Property with id ";
   private static final String NOT_FOUND = " not found";
+  private static final String ASCENDING = "asc";
+  private static final String CREATED_AT = "createdAt";
 
   private final PropertyRepository propertyRepository;
   private final PropertySequenceRepository propertySequenceRepository;
@@ -168,7 +174,8 @@ public class PropertyService
   }
 
   @Transactional
-  public List<PropertyDetailsDTO> searchProperties(String queryKeyword)
+  public PageDTO<PropertyDetailsDTO> searchProperties(String queryKeyword, Integer page, Integer size,
+                                                      String sortBy, String direction)
   {
     if (StringUtils.isBlank(queryKeyword))
     {
@@ -181,6 +188,13 @@ public class PropertyService
       .replace("_", "!_");
 
     String pattern = "%" + keyword + "%";
+
+    int safePage = page == null ? 0 : Math.max(page, 0);
+    int safeSize = size == null ? 20 : Math.clamp(size, 1, 100);
+    String safeSortBy = resolvePropertySortField(sortBy);
+
+    Sort.Direction sortDirection = ASCENDING.equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
+    Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(sortDirection, safeSortBy, "id"));
 
     Specification<Property> specification = (root, query, builder) ->
     {
@@ -201,9 +215,27 @@ public class PropertyService
         builder.like(builder.function("str", String.class, address.get("houseNumber")), pattern, '!')
       );
     };
-    return propertyRepository.findAll(specification).stream()
-      .map(Utility::propertyToPropertyDetailsDTO)
-      .toList();
+    Page<Property> result = propertyRepository.findAll(specification, pageable);
+    return new PageDTO<>(
+      result.getContent().stream().map(Utility::propertyToPropertyDetailsDTO).toList(),
+      result.getNumber(),
+      result.getSize(),
+      result.getTotalElements(),
+      result.getTotalPages(),
+      result.hasNext(),
+      result.hasPrevious()
+    );
+  }
+
+  private String resolvePropertySortField(String sortBy)
+  {
+    String safeSortBy = sortBy == null ? CREATED_AT : sortBy.trim();
+
+    return switch (safeSortBy)
+    {
+      case "name", "code", "type", "landSize", CREATED_AT , "updatedAt" -> safeSortBy;
+      default -> CREATED_AT;
+    };
   }
 
   private void createBuildingsForProperty(Property property, int numberOfBuildings)
