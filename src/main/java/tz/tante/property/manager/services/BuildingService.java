@@ -2,6 +2,7 @@ package tz.tante.property.manager.services;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tz.tante.property.manager.exceptions.ResourceNotFoundException;
 import tz.tante.property.manager.models.dtos.requests.BuildingCreateDTO;
 import tz.tante.property.manager.models.dtos.requests.BuildingDetailsUpdateDTO;
@@ -20,6 +21,7 @@ public class BuildingService
   private final BuildingRepository buildingRepository;
   private final PropertyRepository propertyRepository;
 
+  @Transactional
   public BuildingDetailsDTO createBuilding(Long propertyId, BuildingCreateDTO request)
   {
     if (propertyId == null || propertyId <= 0)
@@ -36,13 +38,14 @@ public class BuildingService
     building.setCode(property.getCode() + "-B" + request.number());
     building.setDescription(request.description());
     building.setNumberOfFloors(request.numberOfFloors());
-    building.setCreatedByUserId(request.createdByUserId());
+    building.setCreatedByUserAccountId(request.createdByUserAccountId());
     property.addBuilding(building);
 
     building = buildingRepository.save(building);
     return mapToBuildingDetailsDTO(building);
   }
 
+  @Transactional
   public BuildingDetailsDTO updateBuildingDetails(Long buildingId, BuildingDetailsUpdateDTO request)
   {
     if (request.numberOfFloors() < 0)
