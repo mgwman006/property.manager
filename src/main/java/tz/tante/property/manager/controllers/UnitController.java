@@ -117,14 +117,32 @@ public class UnitController
       .body(ApiResponse.success(response, HttpStatus.CREATED.value()));
   }
 
-  @PostMapping("/{unitId}/agents/{rentalProfileId}")
+  @PostMapping("/{unitId}/agents/{agentId}")
   public ResponseEntity<ApiResponse<UnitSummaryDTO>> addAgentToUnit(
     @PathVariable Long unitId,
-    @PathVariable Long rentalProfileId
+    @PathVariable Long agentId
   )
   {
-    UnitSummaryDTO response = unitService.addAgentToUnit(unitId, rentalProfileId);
+    UnitSummaryDTO response = unitService.addAgentToUnit(unitId, agentId);
     return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @PostMapping("/{unitId}/owners/{ownerId}")
+  public ResponseEntity<ApiResponse<UnitSummaryDTO>> addOwnerToUnit(
+    @PathVariable Long unitId,
+    @PathVariable Long ownerId
+  )
+  {
+    return ResponseEntity.ok(ApiResponse.success(unitService.addOwnerToUnit(unitId, ownerId), HttpStatus.OK.value()));
+  }
+
+  @DeleteMapping("/{unitId}/owners/{ownerId}")
+  public ResponseEntity<ApiResponse<UnitSummaryDTO>> removeOwnerFromUnit(
+    @PathVariable Long unitId,
+    @PathVariable Long ownerId
+  )
+  {
+    return ResponseEntity.ok(ApiResponse.success(unitService.removeOwnerFromUnit(unitId, ownerId), HttpStatus.OK.value()));
   }
 
   @GetMapping("/{unitId}/status")
