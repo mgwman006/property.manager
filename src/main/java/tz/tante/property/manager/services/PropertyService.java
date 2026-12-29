@@ -2,7 +2,6 @@ package tz.tante.property.manager.services;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,12 +20,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import tz.tante.property.manager.enums.PropertyRegister;
 import tz.tante.property.manager.exceptions.ResourceNotFoundException;
 import tz.tante.property.manager.exceptions.TanteException;
 import tz.tante.property.manager.models.dtos.AddressDTO;
 import tz.tante.property.manager.models.dtos.requests.PropertyCreateDTO;
-import tz.tante.property.manager.models.dtos.requests.PropertyOwnerDTO;
 import tz.tante.property.manager.models.dtos.responses.*;
 import tz.tante.property.manager.models.entities.*;
 import tz.tante.property.manager.repositories.PropertyImageRepository;
@@ -55,19 +52,13 @@ public class PropertyService
   private final S3StorageService s3StorageService;
 
   @Transactional
-  public PropertyDetailsDTO registerPropertyByRentalProfileId(Long rentalProfileId, PropertyCreateDTO request)
+  public PropertyDetailsDTO registerProperty(PropertyCreateDTO request)
   {
-    if (rentalProfileId == null || rentalProfileId <= 0)
-    {
-      throw new TanteException("Rental profile ID is required and must be greater than 0");
-    }
-
     int currentYear = LocalDateTime.now(UTC).getYear();
     Property property = new Property();
-    property.setRentalProfileId(rentalProfileId);
-    property.setRegisteredBy(PropertyRegister.RENTAL_PROFILE);
+    property.setRegisteredBy(request.registeredBy());
     property.setDescription(request.description());
-    property.setCreatedByUserId(request.createdByUserId());
+    property.setCreatedByUserAccountId(request.createdByUserAccountId());
     property.setName(request.name());
     property.setLandSize(request.landSize());
     property.setLandSizeUnit(request.landSizeUnit());
@@ -75,7 +66,7 @@ public class PropertyService
     property.setDevelopmentStatus(request.developmentStatus());
 
     Location location = mapToLocation(request);
-    location.setCreatedByUserId(request.createdByUserId());
+    location.setCreatedByUserAccountId(request.createdByUserAccountId());
     location.setProperty(property);
     property.setLocation(location);
 
@@ -93,12 +84,6 @@ public class PropertyService
 
     createBuildingsForProperty(property, request.numberOfBuildings());
 
-    if (request.owners() != null && !request.owners().isEmpty())
-    {
-      List<PropertyOwner> owners = mapOwners(request, property);
-      property.setOwners(owners);
-    }
-
     Property savedProperty = propertyRepository.save(property);
     return Utility.propertyToPropertyDetailsDTO(savedProperty);
   }
@@ -113,7 +98,7 @@ public class PropertyService
   }
 
   @Transactional
-  public PropertyImageDTO uploadPropertyImage(Long propertyId, MultipartFile file, Long createdByUserId)
+  public PropertyImageDTO uploadPropertyImage(Long propertyId, MultipartFile file, Long createdByUserAccountId)
   {
     Property property = propertyRepository.findById(propertyId)
       .orElseThrow(() -> new ResourceNotFoundException(PROPERTY_WITH_ID + propertyId + NOT_FOUND));
@@ -126,7 +111,7 @@ public class PropertyService
     image.setFileName(storedImage.fileName());
     image.setContentType(storedImage.contentType());
     image.setSize(storedImage.size());
-    image.setCreatedByUserId(createdByUserId);
+    image.setCreatedByUserAccountId(createdByUserAccountId);
     image.setPrimaryImage(property.getImages().isEmpty());
     property.addImage(image);
 
@@ -250,7 +235,7 @@ public class PropertyService
       String buildingName = "Building " + i;
       Building building = new Building();
       building.setName(buildingName);
-      building.setCreatedByUserId(property.getCreatedByUserId());
+      building.setCreatedByUserAccountId(property.getCreatedByUserAccountId());
       property.addBuilding(building);
     }
   }
@@ -282,23 +267,6 @@ public class PropertyService
       address.country());
   }
 
-  private List<PropertyOwner> mapOwners(PropertyCreateDTO request, Property property)
-  {
-    List<PropertyOwner> owners = new ArrayList<>();
-    for (PropertyOwnerDTO ownerRequest : request.owners())
-    {
-      PropertyOwner owner = new PropertyOwner();
-      owner.setOwnerType(ownerRequest.ownerType());
-      owner.setOwnerId(ownerRequest.ownerId());
-      owner.setOwnershipPercentage(ownerRequest.ownershipPercentage());
-      owner.setCreatedByUserId(request.createdByUserId());
-      owner.setProperty(property);
-      owners.add(owner);
-    }
-
-    return owners;
-  }
-
 
 
   private PropertyImageDTO mapToPropertyImageDTO(PropertyImage image)
@@ -326,6 +294,7 @@ public class PropertyService
     return propertySequenceRepository.save(sequence);
   }
 
+  @Transactional
   public List<PropertyDetailsDTO> getPropertiesByRentalProfileId(Long rentalProfileId)
   {
     List<Property> properties = propertyRepository.findByRentalProfileId(rentalProfileId);

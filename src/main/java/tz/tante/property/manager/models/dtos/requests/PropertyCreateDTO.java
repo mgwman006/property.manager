@@ -5,17 +5,19 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import tz.tante.property.manager.enums.DevelopmentStatus;
+import tz.tante.property.manager.enums.PropertyRegister;
 import tz.tante.property.manager.enums.PropertyType;
 
-import java.util.List;
 
 @Schema(description = "Payload to create a new property")
 public record PropertyCreateDTO(
 
   String description,
 
+  PropertyRegister registeredBy,
+
   @NotNull(message = "Creator Id is required")
-  Long createdByUserId,
+  Long createdByUserAccountId,
 
   @NotBlank(message = "Property name is required")
   String name,
@@ -33,10 +35,7 @@ public record PropertyCreateDTO(
   @NotNull(message = "Number of buildings is required")
   int numberOfBuildings,
 
-  DevelopmentStatus developmentStatus,
-
-  List<PropertyOwnerDTO> owners
-
+  DevelopmentStatus developmentStatus
 )
 {
 }

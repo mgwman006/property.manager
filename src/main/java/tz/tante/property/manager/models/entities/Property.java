@@ -21,8 +21,6 @@ import java.util.List;
 @Table(name = "properties")
 public class Property extends BaseEntity
 {
-  private Long rentalProfileId;
-
   @Column(columnDefinition = "TEXT")
   private String description;
 
@@ -56,13 +54,6 @@ public class Property extends BaseEntity
     fetch = FetchType.LAZY
   )
   private List<Building> buildings = new ArrayList<>();
-
-  @OneToMany(
-    mappedBy = "property",
-    cascade = CascadeType.ALL,
-    fetch = FetchType.LAZY
-  )
-  private List<PropertyOwner> owners = new ArrayList<>();
 
   @OneToMany(
     mappedBy = "property",
