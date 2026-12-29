@@ -13,6 +13,7 @@ import tz.tante.property.manager.models.dtos.requests.PropertyCreateDTO;
 import tz.tante.property.manager.models.dtos.responses.PageDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyDetailsDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyImageDTO;
+import tz.tante.property.manager.models.dtos.responses.PropertySummaryDTO;
 import tz.tante.property.manager.services.PropertyService;
 
 import java.util.List;
@@ -88,5 +89,21 @@ public class PropertyController
     propertyService.deletePropertyImage(propertyId, imageId);
     return ResponseEntity.status(HttpStatus.OK)
       .body(ApiResponse.success(null, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/owners/{ownerId}")
+  public ResponseEntity<ApiResponse<List<PropertySummaryDTO>>> getPropertiesByOwnerId(@PathVariable Long ownerId)
+  {
+    List<PropertySummaryDTO> response = propertyService.getByOwnerId(ownerId);
+    return ResponseEntity.status(HttpStatus.OK)
+      .body(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/agents/{agentId}")
+  public ResponseEntity<ApiResponse<List<PropertySummaryDTO>>> getPropertiesByAgentId(@PathVariable Long agentId)
+  {
+    List<PropertySummaryDTO> response = propertyService.getByAgentId(agentId);
+    return ResponseEntity.status(HttpStatus.OK)
+      .body(ApiResponse.success(response, HttpStatus.OK.value()));
   }
 }

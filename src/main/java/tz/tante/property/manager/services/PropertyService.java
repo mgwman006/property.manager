@@ -294,4 +294,65 @@ public class PropertyService
     return propertySequenceRepository.save(sequence);
   }
 
+  @Transactional
+  public PropertyDetailsDTO addAgent(Long propertyId, Long agentId)
+  {
+    if (agentId == null || agentId <= 0)
+    {
+      throw new TanteException("Agent ID is required and must be greater than 0");
+    }
+
+    Property property = propertyRepository.findById(propertyId)
+      .orElseThrow(() -> new ResourceNotFoundException(PROPERTY_WITH_ID + propertyId + NOT_FOUND));
+    property.getAgents().add(agentId);
+
+    return Utility.propertyToPropertyDetailsDTO(property);
+  }
+
+  @Transactional
+  public PropertyDetailsDTO addOwner(Long propertyId, Long ownerId)
+  {
+    Property property = propertyRepository.findById(propertyId)
+      .orElseThrow(() -> new ResourceNotFoundException(PROPERTY_WITH_ID + propertyId + NOT_FOUND));
+    property.getOwners().add(ownerId);
+    return Utility.propertyToPropertyDetailsDTO(property);
+  }
+
+  @Transactional
+  public PropertyDetailsDTO removeOwner(Long propertyId, Long ownerId)
+  {
+    Property property = propertyRepository.findById(propertyId)
+      .orElseThrow(() -> new ResourceNotFoundException(PROPERTY_WITH_ID + propertyId + NOT_FOUND));
+    property.getOwners().remove(ownerId);
+    return Utility.propertyToPropertyDetailsDTO(property);
+  }
+
+  @Transactional
+  public List<PropertySummaryDTO> getByAgentId(Long id)
+  {
+    if (id == null || id <= 0)
+    {
+      throw new TanteException("Agent ID is required and must be greater than 0");
+    }
+
+    List<Property> properties = propertyRepository.findByAgentsContaining(id);
+    return properties.stream()
+      .map(Utility::propertyToPropertySummaryDTO)
+      .toList();
+  }
+
+  @Transactional
+  public List<PropertySummaryDTO> getByOwnerId(Long id)
+  {
+    if (id == null || id <= 0)
+    {
+      throw new TanteException("Owner ID is required and must be greater than 0");
+    }
+
+    List<Property> properties = propertyRepository.findAllByOwnersContaining(id);
+    return properties.stream()
+      .map(Utility::propertyToPropertySummaryDTO)
+      .toList();
+  }
+
 }

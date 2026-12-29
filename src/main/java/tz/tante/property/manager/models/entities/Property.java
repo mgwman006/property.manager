@@ -11,7 +11,9 @@ import tz.tante.property.manager.enums.PropertyRegister;
 import tz.tante.property.manager.enums.PropertyType;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -47,6 +49,12 @@ public class Property extends BaseEntity
   @Column(nullable = false)
   @Enumerated(EnumType.STRING)
   private DevelopmentStatus developmentStatus;
+
+  @ElementCollection(fetch = FetchType.EAGER)
+  private Set<Long> agents = new HashSet<>();
+
+  @ElementCollection(fetch = FetchType.LAZY)
+  private Set<Long> owners = new HashSet<>();
 
   @OneToMany(
     mappedBy = "property",
