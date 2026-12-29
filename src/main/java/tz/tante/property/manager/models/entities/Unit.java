@@ -53,7 +53,7 @@ public class Unit extends BaseEntity
   private  String sizeUnit = "Square meter";
 
   @Column(nullable = false)
-  private boolean isListed = false;
+  private boolean isListed = true;
 
   private int floorNumber;
 
