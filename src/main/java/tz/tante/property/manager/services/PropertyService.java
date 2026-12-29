@@ -294,10 +294,4 @@ public class PropertyService
     return propertySequenceRepository.save(sequence);
   }
 
-  @Transactional
-  public List<PropertyDetailsDTO> getPropertiesByRentalProfileId(Long rentalProfileId)
-  {
-    List<Property> properties = propertyRepository.findByRentalProfileId(rentalProfileId);
-    return properties.stream().map(Utility::propertyToPropertyDetailsDTO).toList();
-  }
 }
