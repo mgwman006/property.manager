@@ -72,6 +72,9 @@ public class Unit extends BaseEntity
   @ElementCollection(fetch = FetchType.EAGER)
   private Set<Long> agents = new HashSet<>();
 
+  @ElementCollection(fetch = FetchType.LAZY)
+  private Set<Long> owners = new HashSet<>();
+
   public void addImage(UnitImage image) {
     images.add(image);
     image.setUnit(this);
