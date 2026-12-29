@@ -25,6 +25,7 @@ public record UnitDetailsDTO(
   int floorNumber,
   BuildingSummaryDTO building,
   List<UnitImageDTO> images,
-  List<Long> agents)
+  List<Long> agents,
+  List<Long> owners)
 {
 }
