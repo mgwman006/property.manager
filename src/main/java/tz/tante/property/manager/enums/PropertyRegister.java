@@ -4,7 +4,6 @@ public enum PropertyRegister
 {
   AGENT("Agent"),
   OWNER("Owner"),
-  RENTAL_PROFILE("Rental Profile"),
   CONTRACTOR("Contractor");
 
   private String description;

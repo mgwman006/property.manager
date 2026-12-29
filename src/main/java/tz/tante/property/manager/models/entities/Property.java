@@ -11,7 +11,9 @@ import tz.tante.property.manager.enums.PropertyRegister;
 import tz.tante.property.manager.enums.PropertyType;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -21,8 +23,6 @@ import java.util.List;
 @Table(name = "properties")
 public class Property extends BaseEntity
 {
-  private Long rentalProfileId;
-
   @Column(columnDefinition = "TEXT")
   private String description;
 
@@ -50,19 +50,18 @@ public class Property extends BaseEntity
   @Enumerated(EnumType.STRING)
   private DevelopmentStatus developmentStatus;
 
-  @OneToMany(
-    mappedBy = "property",
-    cascade = CascadeType.ALL,
-    fetch = FetchType.LAZY
-  )
-  private List<Building> buildings = new ArrayList<>();
+  @ElementCollection(fetch = FetchType.EAGER)
+  private Set<Long> agents = new HashSet<>();
+
+  @ElementCollection(fetch = FetchType.LAZY)
+  private Set<Long> owners = new HashSet<>();
 
   @OneToMany(
     mappedBy = "property",
     cascade = CascadeType.ALL,
     fetch = FetchType.LAZY
   )
-  private List<PropertyOwner> owners = new ArrayList<>();
+  private List<Building> buildings = new ArrayList<>();
 
   @OneToMany(
     mappedBy = "property",

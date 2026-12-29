@@ -27,12 +27,17 @@ public class UnitController
 {
   private final UnitService unitService;
 
-  @GetMapping("/rental-profile/{rentalProfileId}")
-  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByRentalProfileId(
-    @PathVariable Long rentalProfileId
-  )
+  @GetMapping("/agent/{agentId}")
+  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByAgentId(@PathVariable Long agentId)
   {
-    List<UnitSummaryDTO> response = unitService.getUnitsByRentalProfileId(rentalProfileId);
+    List<UnitSummaryDTO> response = unitService.getUnitsByAgentId(agentId);
+    return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/owner/{ownerId}")
+  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByOwnerId(@PathVariable Long ownerId)
+  {
+    List<UnitSummaryDTO> response = unitService.getUnitsByOwnerId(ownerId);
     return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
   }
 
@@ -117,14 +122,32 @@ public class UnitController
       .body(ApiResponse.success(response, HttpStatus.CREATED.value()));
   }
 
-  @PostMapping("/{unitId}/agents/{rentalProfileId}")
+  @PostMapping("/{unitId}/agents/{agentId}")
   public ResponseEntity<ApiResponse<UnitSummaryDTO>> addAgentToUnit(
     @PathVariable Long unitId,
-    @PathVariable Long rentalProfileId
+    @PathVariable Long agentId
   )
   {
-    UnitSummaryDTO response = unitService.addAgentToUnit(unitId, rentalProfileId);
+    UnitSummaryDTO response = unitService.addAgentToUnit(unitId, agentId);
     return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @PostMapping("/{unitId}/owners/{ownerId}")
+  public ResponseEntity<ApiResponse<UnitSummaryDTO>> addOwnerToUnit(
+    @PathVariable Long unitId,
+    @PathVariable Long ownerId
+  )
+  {
+    return ResponseEntity.ok(ApiResponse.success(unitService.addOwnerToUnit(unitId, ownerId), HttpStatus.OK.value()));
+  }
+
+  @DeleteMapping("/{unitId}/owners/{ownerId}")
+  public ResponseEntity<ApiResponse<UnitSummaryDTO>> removeOwnerFromUnit(
+    @PathVariable Long unitId,
+    @PathVariable Long ownerId
+  )
+  {
+    return ResponseEntity.ok(ApiResponse.success(unitService.removeOwnerFromUnit(unitId, ownerId), HttpStatus.OK.value()));
   }
 
   @GetMapping("/{unitId}/status")

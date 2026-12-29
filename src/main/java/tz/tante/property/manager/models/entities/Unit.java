@@ -32,8 +32,6 @@ public class Unit extends BaseEntity
 {
   private String unitNumber;
 
-  private Long rentalProfileId;
-
   private int numberOfBedrooms;
 
   private int numberOfBathrooms;
@@ -71,6 +69,9 @@ public class Unit extends BaseEntity
 
   @ElementCollection(fetch = FetchType.EAGER)
   private Set<Long> agents = new HashSet<>();
+
+  @ElementCollection(fetch = FetchType.LAZY)
+  private Set<Long> owners = new HashSet<>();
 
   public void addImage(UnitImage image) {
     images.add(image);

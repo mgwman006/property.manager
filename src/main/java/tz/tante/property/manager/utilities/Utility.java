@@ -36,7 +36,8 @@ public class Utility
       unit.getBuilding().getProperty().getName(),
       locationToLocationDetailsDTO(unit.getBuilding().getProperty().getLocation()),
       coverImage,
-      unit.getAgents().stream().toList()
+      unit.getAgents().stream().toList(),
+      unit.getOwners().stream().toList()
     );
   }
 

@@ -23,9 +23,9 @@ public abstract class BaseEntity
 
   private LocalDateTime updatedAt;
 
-  private Long createdByUserId;
+  private Long createdByUserAccountId;
 
-  private Long updatedByUserId;
+  private Long updatedByUserAccountId;
 
   private boolean isDeleted = false;
 

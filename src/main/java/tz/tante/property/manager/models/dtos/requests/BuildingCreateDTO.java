@@ -11,5 +11,5 @@ public record BuildingCreateDTO(
   String description,
   @Min(value = 0, message = "Number of floors cannot be negative")
   int numberOfFloors,
-  Long createdByUserId
+  Long createdByUserAccountId
 ) {}

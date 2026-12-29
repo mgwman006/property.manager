@@ -13,6 +13,7 @@ import tz.tante.property.manager.models.dtos.requests.PropertyCreateDTO;
 import tz.tante.property.manager.models.dtos.responses.PageDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyDetailsDTO;
 import tz.tante.property.manager.models.dtos.responses.PropertyImageDTO;
+import tz.tante.property.manager.models.dtos.responses.PropertySummaryDTO;
 import tz.tante.property.manager.services.PropertyService;
 
 import java.util.List;
@@ -25,10 +26,9 @@ public class PropertyController
 {
   private final PropertyService propertyService;
 
-  @PostMapping("/rental-profile/{rentalProfileId}")
-  public ResponseEntity<ApiResponse<PropertyDetailsDTO>> registerProperty(@PathVariable Long rentalProfileId, @Valid @RequestBody PropertyCreateDTO request)
-  {
-    PropertyDetailsDTO response = propertyService.registerPropertyByRentalProfileId(rentalProfileId, request);
+  @PostMapping("/rental-profile")
+   public ResponseEntity<ApiResponse<PropertyDetailsDTO>> registerProperty(@Valid @RequestBody PropertyCreateDTO request)  {
+    PropertyDetailsDTO response = propertyService.registerProperty(request);
     return ResponseEntity.status(HttpStatus.CREATED)
       .body(ApiResponse.success(response,HttpStatus.CREATED.value()));
   }
@@ -63,14 +63,6 @@ public class PropertyController
       .body(ApiResponse.success(response, HttpStatus.OK.value()));
   }
 
-  @GetMapping("/rental-profile/{rentalProfileId}")
-  public ResponseEntity<ApiResponse<List<PropertyDetailsDTO>>> getPropertiesByRentalProfileId(@PathVariable Long rentalProfileId)
-  {
-    List<PropertyDetailsDTO> response = propertyService.getPropertiesByRentalProfileId(rentalProfileId);
-    return ResponseEntity.status(HttpStatus.OK)
-      .body(ApiResponse.success(response, HttpStatus.OK.value()));
-  }
-
   @PostMapping("/{propertyId}/images")
   public ResponseEntity<ApiResponse<PropertyImageDTO>> uploadPropertyImage(
     @PathVariable Long propertyId,
@@ -97,5 +89,21 @@ public class PropertyController
     propertyService.deletePropertyImage(propertyId, imageId);
     return ResponseEntity.status(HttpStatus.OK)
       .body(ApiResponse.success(null, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/owners/{ownerId}")
+  public ResponseEntity<ApiResponse<List<PropertySummaryDTO>>> getPropertiesByOwnerId(@PathVariable Long ownerId)
+  {
+    List<PropertySummaryDTO> response = propertyService.getByOwnerId(ownerId);
+    return ResponseEntity.status(HttpStatus.OK)
+      .body(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/agents/{agentId}")
+  public ResponseEntity<ApiResponse<List<PropertySummaryDTO>>> getPropertiesByAgentId(@PathVariable Long agentId)
+  {
+    List<PropertySummaryDTO> response = propertyService.getByAgentId(agentId);
+    return ResponseEntity.status(HttpStatus.OK)
+      .body(ApiResponse.success(response, HttpStatus.OK.value()));
   }
 }
