@@ -11,8 +11,6 @@ import java.math.BigDecimal;
 @Schema(description = "Data Transfer Object for creating a new unit within a property management system. This DTO captures all necessary information required to create a unit, including its characteristics and association with a rental profile.")
 public record UnitCreateDTO(
   String unitNumber,
-  @NotNull(message = "Rental Profile Id is required")
-  Long rentalProfileId,
   int numberOfBedrooms,
   int numberOfBathrooms,
   int numberParkingSpots,
@@ -24,7 +22,9 @@ public record UnitCreateDTO(
   String sizeUnit,
   Boolean isListed,
   @Min(value = 0, message = "Floor number cannot be below ground floor")
-  int floorNumber)
+  int floorNumber,
+  Long agentId,
+  Long ownerId)
 {
   public UnitCreateDTO
   {

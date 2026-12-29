@@ -27,12 +27,17 @@ public class UnitController
 {
   private final UnitService unitService;
 
-  @GetMapping("/rental-profile/{rentalProfileId}")
-  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByRentalProfileId(
-    @PathVariable Long rentalProfileId
-  )
+  @GetMapping("/agent/{agentId}")
+  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByAgentId(@PathVariable Long agentId)
   {
-    List<UnitSummaryDTO> response = unitService.getUnitsByRentalProfileId(rentalProfileId);
+    List<UnitSummaryDTO> response = unitService.getUnitsByAgentId(agentId);
+    return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
+  }
+
+  @GetMapping("/owner/{ownerId}")
+  public ResponseEntity<ApiResponse<List<UnitSummaryDTO>>> getUnitsByOwnerId(@PathVariable Long ownerId)
+  {
+    List<UnitSummaryDTO> response = unitService.getUnitsByOwnerId(ownerId);
     return ResponseEntity.ok(ApiResponse.success(response, HttpStatus.OK.value()));
   }
 

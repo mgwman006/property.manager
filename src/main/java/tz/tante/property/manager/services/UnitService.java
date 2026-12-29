@@ -42,6 +42,20 @@ public class UnitService
   private static final String ADDRESS = "address";
   private static final String PROPERTY = "property";
   private static final String LOCATION = "location";
+  private static final String RENT_AMOUNT = "rentAmount";
+  private static final String NUMBER_OF_BEDROOMS = "numberOfBedrooms";
+  private static final String NUMBER_OF_BATHROOMS = "numberOfBathrooms";
+  private static final String UNIT_NUMBER = "unitNumber";
+  private static final String CODE = "code";
+  private static final String NAME = "name";
+  private static final String CITY = "city";
+  private static final String REGION = "region";
+  private static final String STREET_NAME = "streetName";
+  private static final String WARD = "ward";
+  private static final String DISTRICT = "district";
+  private static final String COUNTRY = "country";
+  private static final String UNIT_WITH_ID = "Unit with ID ";
+  private static final String UNIT_IMAGE_WITH_ID = "Unit image with ID ";
 
   /**
    * FIELDS
@@ -53,14 +67,15 @@ public class UnitService
   private final S3StorageService s3StorageService;
 
   @Transactional(readOnly = true)
-  public List<UnitSummaryDTO> getUnitsByRentalProfileId(Long rentalProfileId)
+  public List<UnitSummaryDTO> getUnitsByAgentId(Long agentId)
   {
-    if (rentalProfileId == null || rentalProfileId <= 0)
+    if (agentId == null || agentId <= 0)
     {
-      throw new TanteException("Rental profile ID is required and must be greater than 0");
+      throw new TanteException("Agent ID is required and must be greater than 0");
     }
 
-    return unitRepository.findAllByAgentRentalProfileId(rentalProfileId).stream()
+    List<Unit> units = unitRepository.findByAgentsContaining(agentId);
+    return units.stream()
       .map(Utility::unitToUnitSummaryDTO)
       .toList();
   }
@@ -120,12 +135,12 @@ public class UnitService
         var address = locationJoin.get(ADDRESS);
 
         return criteriaBuilder.or(
-          criteriaBuilder.like(criteriaBuilder.lower(address.get("streetName")), "%" + locationFilter + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(address.get("ward")), "%" + locationFilter + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(address.get("district")), "%" + locationFilter + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(address.get("city")), "%" + locationFilter + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(address.get("region")), "%" + locationFilter + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(address.get("country")), "%" + locationFilter + "%")
+          criteriaBuilder.like(criteriaBuilder.lower(address.get(STREET_NAME)), "%" + locationFilter + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(address.get(WARD)), "%" + locationFilter + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(address.get(DISTRICT)), "%" + locationFilter + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(address.get(CITY)), "%" + locationFilter + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(address.get(REGION)), "%" + locationFilter + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(address.get(COUNTRY)), "%" + locationFilter + "%")
         );
       });
     }
@@ -133,42 +148,42 @@ public class UnitService
     if (minBedrooms != null)
     {
       specification = specification.and((root, criteriaQuery, criteriaBuilder) ->
-        criteriaBuilder.greaterThanOrEqualTo(root.get("numberOfBedrooms"), minBedrooms)
+        criteriaBuilder.greaterThanOrEqualTo(root.get(NUMBER_OF_BEDROOMS), minBedrooms)
       );
     }
 
     if (maxBedrooms != null)
     {
       specification = specification.and((root, criteriaQuery, criteriaBuilder) ->
-        criteriaBuilder.lessThanOrEqualTo(root.get("numberOfBedrooms"), maxBedrooms)
+        criteriaBuilder.lessThanOrEqualTo(root.get(NUMBER_OF_BEDROOMS), maxBedrooms)
       );
     }
 
     if (minBathrooms != null)
     {
       specification = specification.and((root, criteriaQuery, criteriaBuilder) ->
-        criteriaBuilder.greaterThanOrEqualTo(root.get("numberOfBathrooms"), minBathrooms)
+        criteriaBuilder.greaterThanOrEqualTo(root.get(NUMBER_OF_BATHROOMS), minBathrooms)
       );
     }
 
     if (maxBathrooms != null)
     {
       specification = specification.and((root, criteriaQuery, criteriaBuilder) ->
-        criteriaBuilder.lessThanOrEqualTo(root.get("numberOfBathrooms"), maxBathrooms)
+        criteriaBuilder.lessThanOrEqualTo(root.get(NUMBER_OF_BATHROOMS), maxBathrooms)
       );
     }
 
     if (minRent != null)
     {
       specification = specification.and((root, criteriaQuery, criteriaBuilder) ->
-        criteriaBuilder.greaterThanOrEqualTo(root.get("rentAmount"), minRent)
+        criteriaBuilder.greaterThanOrEqualTo(root.get(RENT_AMOUNT), minRent)
       );
     }
 
     if (maxRent != null)
     {
       specification = specification.and((root, criteriaQuery, criteriaBuilder) ->
-        criteriaBuilder.lessThanOrEqualTo(root.get("rentAmount"), maxRent)
+        criteriaBuilder.lessThanOrEqualTo(root.get(RENT_AMOUNT), maxRent)
       );
     }
 
@@ -181,16 +196,16 @@ public class UnitService
         var propertyJoin = buildingJoin.join(PROPERTY, JoinType.LEFT);
         var locationJoin = propertyJoin.join(LOCATION, JoinType.LEFT);
         return criteriaBuilder.or(
-          criteriaBuilder.like(criteriaBuilder.lower(root.get("unitNumber")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(buildingJoin.get("code")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(buildingJoin.get("name")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(propertyJoin.get("name")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("city")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("region")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("ward")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("district")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("streetName")), "%" + lowerQuery + "%"),
-          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get("country")), "%" + lowerQuery + "%")
+          criteriaBuilder.like(criteriaBuilder.lower(root.get(UNIT_NUMBER)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(buildingJoin.get(CODE)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(buildingJoin.get(NAME)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(propertyJoin.get(NAME)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get(CITY)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get(REGION)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get(WARD)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get(DISTRICT)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get(STREET_NAME)), "%" + lowerQuery + "%"),
+          criteriaBuilder.like(criteriaBuilder.lower(locationJoin.get(ADDRESS).get(COUNTRY)), "%" + lowerQuery + "%")
         );
       });
     }
@@ -210,7 +225,7 @@ public class UnitService
   private Pageable initializePageable(Integer page, Integer size, String sortBy, String direction)
   {
     int safePage = page == null ? 0 : Math.max(page, 0);
-    int safeSize = size == null ? 20 : Math.max(Math.min(size, 100), 1);
+    int safeSize = size == null ? 20 : Math.clamp(size, 1, 100);
     String safeSortBy = resolveSortField(sortBy);
     Sort.Direction sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
     return PageRequest.of(safePage, safeSize, Sort.by(sortDirection, safeSortBy));
@@ -301,6 +316,11 @@ public class UnitService
   @Transactional
   public UnitSummaryDTO createUnit(Long buildingId, UnitCreateDTO request)
   {
+    if (request.agentId() == null && request.ownerId() == null)
+    {
+      throw new TanteException("Either agentId or ownerId must be provided when creating a unit.");
+    }
+
     Building building = buildingRepository.findById(buildingId)
       .orElseThrow(() -> new ResourceNotFoundException("Building with ID " + buildingId + NOT_FOUND));
 
@@ -312,37 +332,68 @@ public class UnitService
 
     Unit unit = getUnit(request, UnitStatus.AVAILABLE);
 
-    if (request.rentalProfileId() != null) 
+    building.addUnit(unit);
+    if (request.agentId() != null)
     {
-      unit.getAgents().add(request.rentalProfileId());
+      unit.getAgents().add(request.agentId());
     }
 
-    building.addUnit(unit);
+    if (request.ownerId() != null)
+    {
+      unit.getOwners().add(request.ownerId());
+    }
     unit = unitRepository.save(unit);
 
     return Utility.unitToUnitSummaryDTO(unit);
   }
 
   @Transactional
-  public UnitSummaryDTO addAgentToUnit(Long unitId, Long rentalProfileId)
+  public UnitSummaryDTO addAgentToUnit(Long unitId, Long agentId)
   {
-    if (rentalProfileId == null || rentalProfileId <= 0)
+    if (agentId == null || agentId <= 0)
     {
-      throw new TanteException("Rental profile ID is required and must be greater than 0");
+      throw new TanteException("Agent ID is required and must be greater than 0");
     }
 
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
-    unit.getAgents().add(rentalProfileId);
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
+    unit.getAgents().add(agentId);
 
     return Utility.unitToUnitSummaryDTO(unit);
+  }
+
+  @Transactional
+  public UnitSummaryDTO addOwnerToUnit(Long unitId, Long ownerId)
+  {
+    validateOwnerId(ownerId);
+    Unit unit = unitRepository.findByIdForOwnerUpdate(unitId)
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
+    unit.getOwners().add(ownerId);
+    return Utility.unitToUnitSummaryDTO(unit);
+  }
+
+  @Transactional
+  public UnitSummaryDTO removeOwnerFromUnit(Long unitId, Long ownerId)
+  {
+    validateOwnerId(ownerId);
+    Unit unit = unitRepository.findByIdForOwnerUpdate(unitId)
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
+    unit.getOwners().remove(ownerId);
+    return Utility.unitToUnitSummaryDTO(unit);
+  }
+
+  private static void validateOwnerId(Long ownerId)
+  {
+    if (ownerId == null || ownerId <= 0)
+    {
+      throw new TanteException("Owner ID is required and must be greater than 0");
+    }
   }
 
   private static Unit getUnit(UnitCreateDTO request, UnitStatus status)
   {
     Unit unit = new Unit();
     unit.setUnitNumber(request.unitNumber());
-    unit.setRentalProfileId(request.rentalProfileId());
     unit.setNumberOfBedrooms(request.numberOfBedrooms());
     unit.setNumberOfBathrooms(request.numberOfBathrooms());
     unit.setNumberParkingSpots(request.numberParkingSpots());
@@ -358,7 +409,7 @@ public class UnitService
   public UnitStatus getUnitStatus(Long unitId)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
     return unit.getStatus();
   }
 
@@ -366,16 +417,16 @@ public class UnitService
   public UnitDetailsDTO getUnitDetails(Long unitId)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
 
     return mapToUnitDetailsDTO(unit);
   }
 
   @Transactional
-  public UnitImageDTO uploadUnitImage(Long unitId, MultipartFile file, Long createdByUserId)
+  public UnitImageDTO uploadUnitImage(Long unitId, MultipartFile file, Long createdByUserAccountId)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
 
     S3StorageService.StoredImage storedImage = s3StorageService.uploadFile(file, "units/" + unitId);
 
@@ -385,7 +436,7 @@ public class UnitService
     image.setFileName(storedImage.fileName());
     image.setContentType(storedImage.contentType());
     image.setSize(storedImage.size());
-    image.setCreatedByUserId(createdByUserId);
+    image.setCreatedByUserAccountId(createdByUserAccountId);
     image.setPrimaryImage(unit.getImages().isEmpty());
     unit.addImage(image);
 
@@ -397,7 +448,7 @@ public class UnitService
   public List<UnitImageDTO> getUnitImages(Long unitId)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
 
     return unit.getImages().stream()
       .map(this::mapToUnitImageDTO)
@@ -408,10 +459,10 @@ public class UnitService
   public void deleteUnitImage(Long unitId, Long imageId)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
 
     UnitImage image = unitImageRepository.findById(imageId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit image with ID " + imageId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_IMAGE_WITH_ID + imageId + NOT_FOUND));
 
     if (!image.getUnit().getId().equals(unit.getId()))
     {
@@ -430,7 +481,6 @@ public class UnitService
     return new UnitDetailsDTO(
       unit.getId(),
       unit.getUnitNumber(),
-      unit.getRentalProfileId(),
       unit.getNumberOfBedrooms(),
       unit.getNumberOfBathrooms(),
       unit.getNumberParkingSpots(),
@@ -443,7 +493,8 @@ public class UnitService
       unit.getFloorNumber(),
       Utility.buildingToBuildingSummaryDTO(unit.getBuilding()),
       imageDTOs,
-      unit.getAgents().stream().toList());
+      unit.getAgents().stream().toList(),
+      unit.getOwners().stream().toList());
   }
 
 
@@ -467,7 +518,7 @@ public class UnitService
   public UnitStatus updateUnitStatus(Long unitId, UnitStatus status)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
     unit.setStatus(status);
     unit = unitRepository.save(unit);
     return unit.getStatus();
@@ -477,7 +528,7 @@ public class UnitService
   public Boolean updateUnitListingStatus(Long unitId, Boolean isListed)
   {
     Unit unit = unitRepository.findById(unitId)
-      .orElseThrow(() -> new ResourceNotFoundException("Unit with ID " + unitId + NOT_FOUND));
+      .orElseThrow(() -> new ResourceNotFoundException(UNIT_WITH_ID + unitId + NOT_FOUND));
     unit.setListed(isListed);
     unit = unitRepository.save(unit);
     return unit.isListed();
@@ -499,20 +550,31 @@ public class UnitService
   {
     if (sortBy == null || sortBy.isBlank())
     {
-      return "rentAmount";
+      return RENT_AMOUNT;
     }
 
     return switch (sortBy.trim())
     {
-      case "unitNumber" -> "unitNumber";
-      case "numberOfBedrooms" -> "numberOfBedrooms";
-      case "numberOfBathrooms" -> "numberOfBathrooms";
-      case "rentAmount" -> "rentAmount";
-      case "status" -> "status";
+      case UNIT_NUMBER -> UNIT_NUMBER;
+      case NUMBER_OF_BEDROOMS -> NUMBER_OF_BEDROOMS;
+      case NUMBER_OF_BATHROOMS -> NUMBER_OF_BATHROOMS;
+      case STATUS -> STATUS;
       case "type" -> "type";
       case "createdAt" -> "createdAt";
       case "updatedAt" -> "updatedAt";
-      default -> "rentAmount";
+      default -> RENT_AMOUNT;
     };
+  }
+
+  public List<UnitSummaryDTO> getUnitsByOwnerId(Long ownerId)
+  {
+    if (ownerId == null || ownerId <= 0)
+    {
+      throw new TanteException("Owner ID is required and must be greater than 0");
+    }
+
+    return unitRepository.findAllByOwnersContaining(ownerId).stream()
+      .map(Utility::unitToUnitSummaryDTO)
+      .toList();
   }
 }

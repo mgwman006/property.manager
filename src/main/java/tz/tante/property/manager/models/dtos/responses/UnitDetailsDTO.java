@@ -12,7 +12,6 @@ import java.util.List;
 public record UnitDetailsDTO(
   Long id,
   String unitNumber,
-  Long rentalProfileId,
   int numberOfBedrooms,
   int numberOfBathrooms,
   int numberParkingSpots,
