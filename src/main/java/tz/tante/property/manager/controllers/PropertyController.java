@@ -26,9 +26,12 @@ public class PropertyController
 {
   private final PropertyService propertyService;
 
-  @PostMapping("/rental-profile")
-   public ResponseEntity<ApiResponse<PropertyDetailsDTO>> registerProperty(@Valid @RequestBody PropertyCreateDTO request)  {
-    PropertyDetailsDTO response = propertyService.registerProperty(request);
+  @PostMapping("/rental-profile/{rentalProfileId}")
+  public ResponseEntity<ApiResponse<PropertyDetailsDTO>> registerProperty(
+    @PathVariable Long rentalProfileId,
+    @Valid @RequestBody PropertyCreateDTO request
+  ) {
+    PropertyDetailsDTO response = propertyService.registerProperty(rentalProfileId, request);
     return ResponseEntity.status(HttpStatus.CREATED)
       .body(ApiResponse.success(response,HttpStatus.CREATED.value()));
   }

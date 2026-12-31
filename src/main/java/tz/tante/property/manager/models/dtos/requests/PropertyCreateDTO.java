@@ -14,6 +14,7 @@ public record PropertyCreateDTO(
 
   String description,
 
+  @NotNull(message = "Registered by is required")
   PropertyRegister registeredBy,
 
   @NotNull(message = "Creator Id is required")

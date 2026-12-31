@@ -52,8 +52,18 @@ public class PropertyService
   private final S3StorageService s3StorageService;
 
   @Transactional
-  public PropertyDetailsDTO registerProperty(PropertyCreateDTO request)
+  public PropertyDetailsDTO registerProperty(Long rentalProfileId, PropertyCreateDTO request)
   {
+    if (rentalProfileId == null || rentalProfileId <= 0)
+    {
+      throw new TanteException("Rental profile ID is required and must be greater than 0");
+    }
+
+    if (request.registeredBy() == null)
+    {
+      throw new TanteException("Registered by is required");
+    }
+
     int currentYear = LocalDateTime.now(UTC).getYear();
     Property property = new Property();
     property.setRegisteredBy(request.registeredBy());
@@ -64,6 +74,13 @@ public class PropertyService
     property.setLandSizeUnit(request.landSizeUnit());
     property.setType(request.type());
     property.setDevelopmentStatus(request.developmentStatus());
+
+    switch (request.registeredBy())
+    {
+      case AGENT -> property.getAgents().add(rentalProfileId);
+      case OWNER -> property.getOwners().add(rentalProfileId);
+      case CONTRACTOR -> throw new TanteException("Properties can only be registered by an agent or owner");
+    }
 
     Location location = mapToLocation(request);
     location.setCreatedByUserAccountId(request.createdByUserAccountId());
